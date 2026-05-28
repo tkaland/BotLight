@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotLight | سازنده ربات بله</title>
+    <link href="https://cdn.jsdelivr.net/npm/vazir-font@latest/dist/font-face.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        :root {
+            --bg: #06060d;
+            --surface: #0d0d1a;
+            --surface2: #12122a;
+            --primary: #7c3aed;
+            --primary-glow: #a855f7;
+            --accent: #06d6f0;
+            --accent2: #f72585;
+            --text: #e2e2f0;
+            --text2: #a0a0c0;
+            --border: rgba(255, 255, 255, 0.06);
+            --glass: rgba(255, 255, 255, 0.03);
+            --danger: #ff4757;
+            --success: #2ed573;
+            --warning: #ffa502;
+            --radius: 18px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font: 'Vazir', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        #particlesCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: floatIn 1s ease-out;
+        }
+
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(-40px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-icon {
+            font-size: 5rem;
+            display: block;
+            animation: pulseGlow 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px var(--primary-glow));
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 30px var(--primary-glow)) brightness(1); }
+            50% { filter: drop-shadow(0 0 70px var(--primary)) brightness(1.3); }
+        }
+
+        .site-title {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #c084fc 0%, #7c3aed 30%, #06d6f0 70%, #f72585 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s ease-in-out infinite;
+            background-size: 300% 300%;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text2);
+            margin-top: 8px;
+            letter-spacing: 1px;
+            opacity: 0.85;
+        }
+
+        .main-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 50px 40px;
+            text-align: center;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 120px rgba(124,58,237,0.15);
+            max-width: 650px;
+            width: 100%;
+            animation: floatIn 1s ease-out 0.2s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(124,58,237,0.08) 0%, transparent 60%);
+            animation: rotateGlow 15s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: var(--font);
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition);
+            position: relative;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: #fff;
+            box-shadow: 0 8px 35px rgba(124,58,237,0.5), 0 0 60px rgba(168,85,247,0.25);
+            font-size: 1.25rem;
+            padding: 18px 42px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 50px rgba(124,58,237,0.7), 0 0 90px rgba(168,85,247,0.4);
+            background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%);
+        }
+
+        .btn-installer {
+            background: linear-gradient(135deg, #06d6f0, #2ed573);
+            color: #000;
+            font-weight: 800;
+            box-shadow: 0 8px 30px rgba(6,214,240,0.4);
+            margin-top: 15px;
+        }
+        .btn-installer:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(46,213,115,0.5);
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05) inset;
+            animation: slideUp 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 18px;
+        }
+
+        .close-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: #fff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+        .form-label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 7px;
+            color: #d0d0e8;
+            font-size: 0.95rem;
+        }
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            color: #fff;
+            font-family: var(--font);
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+            resize: vertical;
+        }
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 25px rgba(124,58,237,0.3), 0 0 0 4px rgba(124,58,237,0.08);
+            background: #1a1a35;
+        }
+
+        .command-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 16px 28px;
+            border-radius: 50px;
+            z-index: 200;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+            text-align: center;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text2);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        .mt-3 { margin-top: 20px; }
+        .d-flex { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    </style>
+</head>
+<body>
+    <canvas id="particlesCanvas"></canvas>
+    <div class="toast" id="toast"></div>
+
+    <div class="container" id="mainPage">
+        <div class="header">
+            <span class="logo-icon">🤖</span>
+            <h1 class="site-title">BotLight</h1>
+            <p class="subtitle">⚡ سازنده حرفه‌ای ربات‌های پایتون برای پیام‌رسان بله</p>
+        </div>
+
+        <div class="main-card">
+            <span class="card-icon">🚀</span>
+            <h2 class="card-title">آماده‌ای که رباتت رو بسازی؟</h2>
+            <p class="card-desc">
+                با چند کلیک ساده، ربات پایتون اختصاصی خودت رو برای <strong>بله</strong> بساز.<br>
+                دستورات، پاسخ‌ها، تصاویر، صداها و ویدئوها رو تنظیم کن و فایل آماده‌ی
+                <code style="background:#1a1a35;padding:2px 8px;border-radius:4px;">Bot.py</code>
+                رو تحویل بگیر!
+            </p>
+            <button class="btn btn-primary" onclick="openCreator()">
+                <span>✨</span> ساخت ربات جدید برای بله
+            </button>
+            <button class="btn btn-installer" onclick="downloadInstaller()">
+                <span>📦</span> دانلود نصب‌کننده کتابخانه‌ها
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal overlay -->
+    <div class="overlay hidden" id="creatorOverlay">
+        <div class="modal" id="creatorModal">
+            <div class="modal-header">
+                <span class="modal-title">🤖 ساخت ربات جدید</span>
+                <button class="close-btn" onclick="closeCreator()">✕</button>
+            </div>
+            <form id="botForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label">📛 نام ربات</label>
+                    <input type="text" class="form-input" id="botName" placeholder="مثلاً: MyAwesomeBot" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔑 توکن ربات (بله)</label>
+                    <input type="text" class="form-input" id="botToken" placeholder="توکن ربات خود را وارد کنید" required>
+                </div>
+                <div id="commandsContainer"></div>
+                <button type="button" class="btn btn-primary" onclick="addCommand()" style="width:100%; margin-top:10px;">
+                    ➕ افزودن دستور جدید
+                </button>
+                <div class="d-flex mt-3">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreator()">↩️ انصراف</button>
+                    <button type="button" class="btn btn-success" onclick="buildAndDownload()">💾 ذخیره و دانلود ربات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        ساخته شده با ❤️ توسط <span>Tkaland App Team</span> — © 2025 BotLight
+    </div>
+
+    <script>
+        (function() {
+            // ------------------ Particle Canvas ------------------
+            const canvas = document.getElementById('particlesCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let mouseX = -1000, mouseY = -1000;
+            const colors = ['#7c3aed','#a855f7','#06d6f0','#f72585','#c084fc','#6366f1'];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+
+            class Particle {
+                constructor() { this.reset(); }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2.5 + 0.8;
+                    this.speedX = (Math.random() - 0.5) * 0.6;
+                    this.speedY = (Math.random() - 0.5) * 0.6;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.alpha = Math.random() * 0.6 + 0.2;
+                    this.pulseSpeed = Math.random() * 0.02 + 0.005;
+                    this.pulseOffset = Math.random() * Math.PI * 2;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.x < -10) this.x = canvas.width + 10;
+                    if (this.x > canvas.width + 10) this.x = -10;
+                    if (this.y < -10) this.y = canvas.height + 10;
+                    if (this.y > canvas.height + 10) this.y = -10;
+                    const dx = mouseX - this.x, dy = mouseY - this.y;
+                    const dist = Math.sqrt(dx*dx+dy*dy);
+                    if (dist < 150) {
+                        const force = (150 - dist) / 150;
+                        this.x -= dx * force * 0.03;
+                        this.y -= dy * force * 0.03;
+                        this.alpha = Math.min(1, this.alpha + force * 0.4);
+                    }
+                    this.alpha += Math.sin(Date.now() * this.pulseSpeed + this.pulseOffset) * 0.005;
+                    this.alpha = Math.max(0.08, Math.min(0.9, this.alpha));
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size*2.5, 0, Math.PI*2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = this.alpha * 0.15;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            function initParticles() {
+                const count = Math.min(150, Math.floor((canvas.width * canvas.height) / 8000));
+                particles = [];
+                for (let i = 0; i < count; i++) particles.push(new Particle());
+            }
+            initParticles();
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i+1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx*dx+dy*dy);
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+
+            document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) { mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY; }
+            }, { passive: true });
+
+            // ------------------ Toast ------------------
+            const toast = document.getElementById('toast');
+            function showToast(msg, type='success') {
+                toast.textContent = msg;
+                toast.className = 'toast ' + type + ' show';
+                clearTimeout(window.toastTimer);
+                window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+            }
+
+            // ------------------ Modal & Commands ------------------
+            const mainPage = document.getElementById('mainPage');
+            const overlay = document.getElementById('creatorOverlay');
+            let commandCounter = 0;
+
+            window.openCreator = function() {
+                console.log('Opening creator...');
+                overlay.classList.remove('hidden');
+                mainPage.style.filter = 'blur(4px)';
+                if (commandCounter === 0) addCommand();
+            };
+
+            window.closeCreator = function() {
+                overlay.classList.add('hidden');
+                mainPage.style.filter = '';
+            };
+
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) closeCreator();
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+                    closeCreator();
+                }
+            });
+
+            function createCommandCard(index) {
+                const card = document.createElement('div');
+                card.className = 'command-card';
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                        <span>📋 دستور #${index+1}</span>
+                        <button class="btn btn-danger" style="padding:6px 14px; font-size:0.8rem;" onclick="removeCommand(${index})">🗑️ حذف</button>
+                    </div>
+                    <div class="form-group">
+                        <label>📥 ورودی کاربر</label>
+                        <input class="form-input cmd-trigger" placeholder="مثلاً: سلام" required>
+                    </div>
+                    <div class="form-group">
+                        <label>📤 پاسخ ربات</label>
+                        <textarea class="form-textarea cmd-response" placeholder="متن پاسخ..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>📎 فایل پیوست (اختیاری)</label>
+                        <input type="file" class="form-input cmd-file" accept="image/*,audio/*,video/*,.pdf,.zip">
+                        <span class="file-preview" style="display:none; color:var(--accent); font-size:0.8rem;"></span>
+                    </div>
+                `;
+                const fileInput = card.querySelector('.cmd-file');
+                const preview = card.querySelector('.file-preview');
+                fileInput.addEventListener('change', function() {
+                    if (this.files[0]) {
+                        preview.textContent = '📁 ' + this.files[0].name;
+                        preview.style.display = 'inline-block';
+                    } else {
+                        preview.style.display = 'none';
+                    }
+                });
+                return card;
+            }
+
+            window.addCommand = function() {
+                const container = document.getElementById('commandsContainer');
+                container.appendChild(createCommandCard(commandCounter++));
+            };
+
+            window.removeCommand = function(index) {
+                const card = document.querySelector(`.command-card[data-index="${index}"]`);
+                if (card) card.remove();
+                if (document.querySelectorAll('.command-card').length === 0) addCommand();
+            };
+
+            // ------------------ Download Installer ------------------
+            window.downloadInstaller = function() {
+                const script = `# installer.py - BotLight Library Installer
+import subprocess, sys
+packages = ["balebot", "aiohttp", "python-dotenv", "requests"]
+for pkg in packages:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", pkg])
+print("✅ همه‌ی کتابخانه‌ها نصب شدند. حالا Bot.py را اجرا کنید.")
+`;
+                const blob = new Blob([script], { type: 'text/x-python' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'install.py';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('✅ فایل install.py دانلود شد!');
+            };
+
+            // ------------------ Build and Download ZIP ------------------
+            window.buildAndDownload = async function() {
+                const botNameInput = document.getElementById('botName');
+                const botTokenInput = document.getElementById('botToken');
+                const botNameRaw = botNameInput.value.trim();
+                const botToken = botTokenInput.value.trim();
+
+                if (!botNameRaw || !botToken) {
+                    showToast('❌ نام ربات و توکن را وارد کنید', 'error');
+                    return;
+                }
+
+                const botNameSlug = botNameRaw.replace(/[^a-zA-Z0-9_\u0600-\u06FF]/g, '_').replace(/_+/g, '_') || 'MyBot';
+
+                const commandCards = document.querySelectorAll('.command-card');
+                const commands = [];
+                const fileReads = [];
+                let valid = true;
+
+                commandCards.forEach(card => {
+                    const trigger = card.querySelector('.cmd-trigger').value.trim();
+                    const response = card.querySelector('.cmd-response').value.trim();
+                    if (!trigger || !response) valid = false;
+                    const file = card.querySelector('.cmd-file').files[0];
+                    const cmd = { trigger, response, file: null, fileName: null };
+                    if (file) {
+                        cmd.fileName = file.name;
+                        fileReads.push(new Promise(resolve => {
+                            const reader = new FileReader();
+                            reader.onload = () => { cmd.file = reader.result; resolve(); };
+                            reader.readAsArrayBuffer(file);
+                        }));
+                    }
+                    commands.push(cmd);
+                });
+
+                if (!valid || commands.length === 0) {
+                    showToast('❌ همه‌ی دستورات را کامل کنید', 'error');
+                    return;
+                }
+
+                await Promise.all(fileReads);
+
+                const zip = new JSZip();
+                const botFolder = 'bot/' + botNameSlug + '/';
+                const filesFolder = botFolder + 'files/';
+
+                // Bot.py
+                let botPy = `# BotLight generated bot
+from pathlib import Path
+from balebot import Bot, Message, Update, filters
+
+TOKEN = "${botToken}"
+BOT_DIR = Path(__file__).parent
+FILES_DIR = BOT_DIR / "files"
+FILES_DIR.mkdir(exist_ok=True)
+
+bot = Bot(token=TOKEN)
+`;
+                commands.forEach((cmd, i) => {
+                    botPy += `
+@bot.on_message(filters.Text("${cmd.trigger}"))
+async def handler_${i}(update: Update):
+    await update.reply("""${cmd.response}""")
+`;
+                    if (cmd.fileName) {
+                        const ext = cmd.fileName.split('.').pop().toLowerCase();
+                        if (['jpg','jpeg','png','gif','webp','bmp'].includes(ext))
+                            botPy += `    await update.reply_photo(str(FILES_DIR / "${cmd.fileName}"))\n`;
+                        else if (['mp4','avi','mov','mkv'].includes(ext))
+                            botPy += `    await update.reply_video(str(FILES_DIR / "${cmd.fileName}"))\n`;
+                        else if (['mp3','wav','ogg','aac','flac'].includes(ext))
+                            botPy += `    await update.reply_audio(str(FILES_DIR / "${cmd.fileName}"))\n`;
+                        else
+                            botPy += `    await update.reply_document(str(FILES_DIR / "${cmd.fileName}"))\n`;
+                    }
+                });
+
+                botPy += `
+@bot.on_message(filters.Text("/start"))
+async def start(update: Update):
+    await update.reply("سلام! من ${botNameSlug} هستم، ساخته شده با BotLight.")
+
+if __name__ == "__main__":
+    bot.run()
+`;
+                zip.file(botFolder + 'Bot.py', botPy);
+
+                // install.py
+                const installer = `# installer.py - BotLight Library Installer
+import subprocess, sys
+packages = ["balebot", "aiohttp", "python-dotenv", "requests"]
+for pkg in packages:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", pkg])
+print("✅ همه‌ی کتابخانه‌ها نصب شدند. حالا Bot.py را اجرا کنید.")
+`;
+                zip.file(botFolder + 'install.py', installer);
+
+                // README.md
+                const readme = `# ${botNameSlug}
+ساخته شده با BotLight توسط Tkaland App Team
+## اجرا
+\`\`\`bash
+python install.py
+python Bot.py
+\`\`\`
+`;
+                zip.file(botFolder + 'README.md', readme);
+
+                // Add attached files
+                commands.forEach(cmd => {
+                    if (cmd.file) zip.file(filesFolder + cmd.fileName, cmd.file, { binary: true });
+                });
+
+                const blob = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = botNameSlug + '_BotLight.zip';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('✅ ربات با موفقیت ساخته شد! فایل ZIP دانلود شد 🎉');
+            };
+
+            console.log('BotLight ready – Tkaland App Team');
+        })();
+    </script>
+</body>
+</html>
